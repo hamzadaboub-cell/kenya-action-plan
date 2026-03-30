@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kenya Act° Plan</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22253a;
+    --border: #2e3150;
+    --accent: #6366f1;
+    --accent2: #818cf8;
+    --red: #ef4444;
+    --orange: #f97316;
+    --yellow: #eab308;
+    --green: #22c55e;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --p0: #ef4444;
+    --p1: #f97316;
+    --p2: #eab308;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 14px; line-height: 1.6; }
+
+  /* HEADER */
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 20px 32px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-icon { width: 36px; height: 36px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; color: #fff; }
+  .logo-text h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+  .logo-text p { font-size: 12px; color: var(--muted); }
+  .header-meta { display: flex; align-items: center; gap: 16px; }
+  .badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-live { background: rgba(34,197,94,.15); color: var(--green); border: 1px solid rgba(34,197,94,.3); }
+  .badge-date { background: rgba(99,102,241,.15); color: var(--accent2); border: 1px solid rgba(99,102,241,.3); }
+
+  /* NAV */
+  nav { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 32px; display: flex; gap: 4px; overflow-x: auto; }
+  nav a { padding: 12px 16px; font-size: 13px; font-weight: 500; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap; transition: all .2s; cursor: pointer; }
+  nav a:hover { color: var(--text); }
+  nav a.active { color: var(--accent2); border-bottom-color: var(--accent); }
+
+  /* MAIN */
+  main { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
+
+  /* SECTION */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* SCORECARD */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-bottom: 32px; }
+  .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .kpi-card.red { border-left: 3px solid var(--red); }
+  .kpi-card.green { border-left: 3px solid var(--green); }
+  .kpi-card.yellow { border-left: 3px solid var(--yellow); }
+  .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+  .kpi-value { font-size: 22px; font-weight: 700; line-height: 1.2; }
+  .kpi-target { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .kpi-gap { font-size: 12px; font-weight: 600; margin-top: 2px; }
+  .kpi-gap.bad { color: var(--red); }
+  .kpi-gap.good { color: var(--green); }
+  .kpi-gap.warn { color: var(--yellow); }
+
+  /* PILLAR HEADER */
+  .pillar-header { display: flex; align-items: center; gap: 12px; margin: 32px 0 20px; }
+  .pillar-num { width: 32px; height: 32px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; color: #fff; flex-shrink: 0; }
+  .pillar-title { font-size: 18px; font-weight: 700; }
+
+  /* ISSUE CARD */
+  .issue-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 16px; overflow: hidden; }
+  .issue-header { padding: 16px 20px; cursor: pointer; display: flex; align-items: flex-start; gap: 12px; }
+  .issue-header:hover { background: var(--surface2); }
+  .priority-badge { padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+  .p0 { background: rgba(239,68,68,.2); color: #fca5a5; }
+  .p1 { background: rgba(249,115,22,.2); color: #fdba74; }
+  .p2 { background: rgba(234,179,8,.2); color: #fde047; }
+  .issue-title { font-size: 15px; font-weight: 600; flex: 1; }
+  .issue-subtitle { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .chevron { color: var(--muted); font-size: 18px; transition: transform .2s; flex-shrink: 0; margin-top: 2px; }
+  .issue-card.open .chevron { transform: rotate(180deg); }
+
+  .issue-body { display: none; padding: 0 20px 20px; border-top: 1px solid var(--border); }
+  .issue-card.open .issue-body { display: block; }
+
+  .issue-context { background: var(--surface2); border-radius: 8px; padding: 12px 16px; margin: 12px 0; font-size: 13px; color: var(--muted); border-left: 3px solid var(--accent); }
+  .issue-context strong { color: var(--text); }
+
+  /* ACTIONS TABLE */
+  .actions-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  .actions-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); padding: 8px 12px; border-bottom: 1px solid var(--border); }
+  .actions-table td { padding: 10px 12px; border-bottom: 1px solid rgba(46,49,80,.5); font-size: 13px; vertical-align: top; }
+  .actions-table tr:last-child td { border-bottom: none; }
+  .actions-table tr:hover td { background: var(--surface2); }
+
+  .status-btn { padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: 600; border: none; cursor: pointer; transition: all .15s; }
+  .status-todo { background: rgba(148,163,184,.15); color: var(--muted); }
+  .status-inprogress { background: rgba(234,179,8,.15); color: #fde047; }
+  .status-done { background: rgba(34,197,94,.15); color: var(--green); }
+  .status-blocked { background: rgba(239,68,68,.15); color: #fca5a5; }
+
+  .owner-tag { background: rgba(99,102,241,.15); color: var(--accent2); padding: 2px 8px; border-radius: 12px; font-size: 11px; white-space: nowrap; }
+  .due-tag { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .due-tag.overdue { color: var(--red); font-weight: 600; }
+
+  /* DATA HIGHLIGHTS */
+  .highlight-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; margin: 12px 0; }
+  .highlight { background: var(--surface2); border-radius: 8px; padding: 10px 14px; }
+  .highlight-val { font-size: 20px; font-weight: 700; }
+  .highlight-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .highlight.danger .highlight-val { color: var(--red); }
+  .highlight.warn .highlight-val { color: var(--yellow); }
+  .highlight.good .highlight-val { color: var(--green); }
+
+  /* PROGRESS BAR */
+  .progress-section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 24px; }
+  .progress-title { font-size: 13px; font-weight: 600; margin-bottom: 12px; }
+  .progress-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .progress-label { font-size: 12px; color: var(--muted); width: 120px; flex-shrink: 0; }
+  .progress-bar-wrap { flex: 1; height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+  .progress-bar { height: 100%; border-radius: 3px; transition: width .6s ease; }
+  .progress-count { font-size: 12px; color: var(--muted); width: 60px; text-align: right; flex-shrink: 0; }
+
+  /* WEEKLY RHYTHM */
+  .rhythm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .rhythm-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .rhythm-freq { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 8px; }
+  .rhythm-freq.daily { color: var(--red); }
+  .rhythm-freq.weekly { color: var(--accent2); }
+  .rhythm-freq.monthly { color: var(--green); }
+  .rhythm-meeting { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+  .rhythm-detail { font-size: 12px; color: var(--muted); }
+
+  /* SUMMARY TAB */
+  .summary-matrix { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 32px; }
+  .matrix-card { border-radius: 12px; padding: 20px; }
+  .matrix-card.p0-card { background: rgba(239,68,68,.08); border: 1px solid rgba(239,68,68,.3); }
+  .matrix-card.p1-card { background: rgba(249,115,22,.08); border: 1px solid rgba(249,115,22,.3); }
+  .matrix-card.p2-card { background: rgba(234,179,8,.08); border: 1px solid rgba(234,179,8,.3); }
+  .matrix-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .matrix-count { font-size: 36px; font-weight: 800; margin-bottom: 8px; }
+  .matrix-card.p0-card .matrix-count { color: var(--red); }
+  .matrix-card.p1-card .matrix-count { color: var(--orange); }
+  .matrix-card.p2-card .matrix-count { color: var(--yellow); }
+  .matrix-items { font-size: 12px; color: var(--muted); }
+  .matrix-items li { margin-bottom: 4px; list-style: none; padding-left: 12px; position: relative; }
+  .matrix-items li::before { content: '—'; position: absolute; left: 0; color: var(--border); }
+
+  @media (max-width: 768px) {
+    header { padding: 16px; }
+    main { padding: 16px; }
+    nav { padding: 0 16px; }
+    .summary-matrix { grid-template-columns: 1fr; }
+    .actions-table th:nth-child(3), .actions-table td:nth-child(3) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">K</div>
+    <div class="logo-text">
+      <h1>Kenya Act&deg; Plan</h1>
+      <p>NBOF1 TimauRd &nbsp;+&nbsp; NBOF3 Safari &nbsp;&middot;&nbsp; Jan–Mar 2026</p>
+    </div>
+  </div>
+  <div class="header-meta">
+    <span class="badge badge-date">Updated Mar 30, 2026</span>
+    <span class="badge badge-live">&#9679; Live</span>
+  </div>
+</header>
+
+<nav>
+  <a class="active" onclick="showTab('summary')">Summary</a>
+  <a onclick="showTab('scorecard')">KPI Scorecard</a>
+  <a onclick="showTab('commercial')">1 · Commercial</a>
+  <a onclick="showTab('supplychain')">2 · Supply Chain</a>
+  <a onclick="showTab('ops')">3 · Operations</a>
+  <a onclick="showTab('cx')">4 · Customer</a>
+  <a onclick="showTab('category')">5 · Category</a>
+  <a onclick="showTab('planning')">6 · Demand Planning</a>
+  <a onclick="showTab('rhythm')">Weekly Rhythm</a>
+</nav>
+
+<main>
+
+<!-- ═══════════════════════════════ SUMMARY ═══════════════════════════════ -->
+<div id="summary" class="section active">
+  <div style="margin-bottom:24px;">
+    <div style="font-size:24px;font-weight:800;margin-bottom:6px;">18 issues &nbsp;·&nbsp; 65 actions &nbsp;·&nbsp; 6 pillars</div>
+    <div style="color:var(--muted);font-size:14px;">Full diagnostic from 15 months of Kenya MFC data. Every action is sourced from a data gap.</div>
+  </div>
+
+  <div class="summary-matrix">
+    <div class="matrix-card p0-card">
+      <div class="matrix-title">🔴 P0 — Fix This Week</div>
+      <div class="matrix-count">7</div>
+      <ul class="matrix-items">
+        <li>Orders -18% vs target</li>
+        <li>Prep time +21% overshoot</li>
+        <li>832 SKUs OOS today</li>
+        <li>Supplier fill rate 65% vs 82%</li>
+        <li>March claims spike +78%</li>
+        <li>Dead SKU freeze</li>
+        <li>Discount freeze (8.6% vs 5.5%)</li>
+      </ul>
+    </div>
+    <div class="matrix-card p1-card">
+      <div class="matrix-title">🟠 P1 — Fix This Month</div>
+      <div class="matrix-count">8</div>
+      <ul class="matrix-items">
+        <li>JBPs: 6/10 signed</li>
+        <li>Efficient SKUs -214 below target</li>
+        <li>PFR 1.17% vs 0.75%</li>
+        <li>PPM 26.8% vs 21.8%</li>
+        <li>nSFR above target</li>
+        <li>Frozen -10% / RTC -23%</li>
+        <li>Demand planning recalibration</li>
+        <li>Gilbeys margin audit</li>
+      </ul>
+    </div>
+    <div class="matrix-card p2-card">
+      <div class="matrix-title">🟡 P2 — Plan for Q2</div>
+      <div class="matrix-count">3</div>
+      <ul class="matrix-items">
+        <li>Snacks +30% · expand assortment</li>
+        <li>Personal Care +31% · expand</li>
+        <li>Premium spirits range</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="progress-section">
+    <div class="progress-title">Overall Action Progress</div>
+    <div class="progress-row">
+      <span class="progress-label">P0 Actions</span>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:0%;background:var(--red);"></div></div>
+      <span class="progress-count" id="p0-count">0 / 27</span>
+    </div>
+    <div class="progress-row">
+      <span class="progress-label">P1 Actions</span>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:0%;background:var(--orange);"></div></div>
+      <span class="progress-count" id="p1-count">0 / 28</span>
+    </div>
+    <div class="progress-row">
+      <span class="progress-label">P2 Actions</span>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:0%;background:var(--yellow);"></div></div>
+      <span class="progress-count" id="p2-count">0 / 10</span>
+    </div>
+  </div>
+
+  <div class="highlight-grid">
+    <div class="highlight danger"><div class="highlight-val">-18.4%</div><div class="highlight-label">Orders vs Mar target</div></div>
+    <div class="highlight danger"><div class="highlight-val">65%</div><div class="highlight-label">Supplier Fill Rate (vs 82% target)</div></div>
+    <div class="highlight danger"><div class="highlight-val">832</div><div class="highlight-label">OOS SKUs today</div></div>
+    <div class="highlight danger"><div class="highlight-val">8.22 min</div><div class="highlight-label">Prep time (vs 6.79 target)</div></div>
+    <div class="highlight warn"><div class="highlight-val">8.6%</div><div class="highlight-label">Basket Discount (vs 5.5% target)</div></div>
+    <div class="highlight warn"><div class="highlight-val">15.2%</div><div class="highlight-label">Zero Movers (vs 13.2% target)</div></div>
+    <div class="highlight danger"><div class="highlight-val">26.8%</div><div class="highlight-label">PPM (vs 21.8% target)</div></div>
+    <div class="highlight good"><div class="highlight-val">26.6%</div><div class="highlight-label">Margin (vs 23.2% target)</div></div>
+    <div class="highlight warn"><div class="highlight-val">6 / 10</div><div class="highlight-label">JBPs signed (target 10)</div></div>
+    <div class="highlight good"><div class="highlight-val">€7.78M</div><div class="highlight-label">Total Revenue (15 months)</div></div>
+    <div class="highlight danger"><div class="highlight-val">442</div><div class="highlight-label">Dead SKUs in stock</div></div>
+    <div class="highlight warn"><div class="highlight-val">+78%</div><div class="highlight-label">NBOF1 Claims MoM (March)</div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SCORECARD ═══════════════════════════════ -->
+<div id="scorecard" class="section">
+  <div style="margin-bottom:24px;">
+    <div style="font-size:20px;font-weight:700;margin-bottom:6px;">KPI Scorecard — YTD Feb Actuals vs Mar 2026 Target</div>
+    <div style="color:var(--muted);font-size:13px;">Source: Kenya P&L Master Plan · Jan–Mar 2026</div>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi-card red"><div class="kpi-label">Orders RR (monthly)</div><div class="kpi-value">46,274</div><div class="kpi-target">Target: 56,666</div><div class="kpi-gap bad">-18.4% vs target</div></div>
+    <div class="kpi-card red"><div class="kpi-label">YoY Order Growth</div><div class="kpi-value">+4.8%</div><div class="kpi-target">Target: +32%</div><div class="kpi-gap bad">-2,720 bps</div></div>
+    <div class="kpi-card red"><div class="kpi-label">Supplier Fill Rate</div><div class="kpi-value">~65%</div><div class="kpi-target">Target: 82%</div><div class="kpi-gap bad">-1,700 bps</div></div>
+    <div class="kpi-card red"><div class="kpi-label">Prep Time (min)</div><div class="kpi-value">8.22</div><div class="kpi-target">Target: 6.79</div><div class="kpi-gap bad">+1.43 min (+21%)</div></div>
+    <div class="kpi-card red"><div class="kpi-label">Zero Mover %</div><div class="kpi-value">15.2%</div><div class="kpi-target">Target: 13.2%</div><div class="kpi-gap bad">+200 bps ↑ trending up</div></div>
+    <div class="kpi-card red"><div class="kpi-label">PPM</div><div class="kpi-value">26.8%</div><div class="kpi-target">Target: 21.8%</div><div class="kpi-gap bad">+500 bps ↑ trending up</div></div>
+    <div class="kpi-card red"><div class="kpi-label">Gross Basket Discount</div><div class="kpi-value">8.6%</div><div class="kpi-target">Target: 5.5%</div><div class="kpi-gap bad">+310 bps overspend</div></div>
+    <div class="kpi-card red"><div class="kpi-label">Efficient SKUs Listed</div><div class="kpi-value">3,774</div><div class="kpi-target">Target: 3,988</div><div class="kpi-gap bad">-214 SKUs</div></div>
+    <div class="kpi-card red"><div class="kpi-label">PFR</div><div class="kpi-value">1.17%</div><div class="kpi-target">Target: 0.75%</div><div class="kpi-gap bad">+42 bps</div></div>
+    <div class="kpi-card red"><div class="kpi-label">Dispatch to Order Ready</div><div class="kpi-value">5.07 min</div><div class="kpi-target">Target: 4.50</div><div class="kpi-gap bad">+0.57 min (worsening)</div></div>
+    <div class="kpi-card yellow"><div class="kpi-label">BWS Penetration</div><div class="kpi-value">40.1%</div><div class="kpi-target">Target: 42.7%</div><div class="kpi-gap warn">-260 bps</div></div>
+    <div class="kpi-card yellow"><div class="kpi-label">JBPs Won (Cumm)</div><div class="kpi-value">6</div><div class="kpi-target">Target: 10</div><div class="kpi-gap warn">-4 JBPs behind</div></div>
+    <div class="kpi-card yellow"><div class="kpi-label">nSFR</div><div class="kpi-value">2.33%</div><div class="kpi-target">Target: 2.08%</div><div class="kpi-gap warn">-25 bps (improving)</div></div>
+    <div class="kpi-card green"><div class="kpi-label">Margins</div><div class="kpi-value">26.6%</div><div class="kpi-target">Target: 23.2%</div><div class="kpi-gap good">+340 bps above target</div></div>
+    <div class="kpi-card green"><div class="kpi-label">Weighted Availability</div><div class="kpi-value">87.2%</div><div class="kpi-target">Target: 86.5%</div><div class="kpi-gap good">+70 bps (recovered)</div></div>
+    <div class="kpi-card green"><div class="kpi-label">Retail Penetration</div><div class="kpi-value">17.7%</div><div class="kpi-target">Target: 9.2%</div><div class="kpi-gap good">+1,519 bps above</div></div>
+    <div class="kpi-card green"><div class="kpi-label">Vendor Funding (Feb)</div><div class="kpi-value">55%</div><div class="kpi-target">Target: 54%</div><div class="kpi-gap good">+100 bps (recovered)</div></div>
+    <div class="kpi-card green"><div class="kpi-label">Picker UTR (Feb)</div><div class="kpi-value">57.18</div><div class="kpi-target">Target: 50.0</div><div class="kpi-gap good">+7.18 above target</div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ COMMERCIAL ═══════════════════════════════ -->
+<div id="commercial" class="section">
+  <div class="pillar-header"><div class="pillar-num">1</div><div class="pillar-title">Commercial Growth</div></div>
+
+  <!-- Issue 1 -->
+  <div class="issue-card" id="c1">
+    <div class="issue-header" onclick="toggle('c1')">
+      <span class="priority-badge p0">P0</span>
+      <div style="flex:1"><div class="issue-title">Orders 18% Below Target — Growth Only +4.8% vs +32% Required</div><div class="issue-subtitle">46,274 orders/month Feb 2026 vs 56,666 target · At current trajectory gap widens to Q2</div></div>
+      <span class="chevron">&#8964;</span>
+    </div>
+    <div class="issue-body">
+      <div class="issue-context"><strong>Data:</strong> Orders: Jan 43,152 → Feb 45,240 → Mar 47,712 (partial). Target Mar: 56,666. YoY growth +4.84% vs +32% target. Monthly run rate needs +11,000 orders to close gap.</div>
+      <div class="highlight-grid">
+        <div class="highlight danger"><div class="highlight-val">46,274</div><div class="highlight-label">Actual orders (Feb)</div></div>
+        <div class="highlight danger"><div class="highlight-val">56,666</div><div class="highlight-label">Target (Mar)</div></div>
+        <div class="highlight warn"><div class="highlight-val">+4.8%</div><div class="highlight-label">YoY growth (vs 32%)</div></div>
+      </div>
+      <table class="actions-table">
+        <thead><tr><th>#</th><th>Action</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>1.1</td><td>Activate weekend push campaigns targeting lapsed users (no order &gt;14 days)</td><td><span class="owner-tag">Marketing</span></td><td class="due-tag">Apr 10</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>1.2</td><td>Launch subscription/recurring order program for top-30 daily-need SKUs (Milk, Water, Eggs)</td><td><span class="owner-tag">Product</span></td><td class="due-tag">Apr 20</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>1.3</td><td>Run NBOF3 geo-targeted acquisition campaign — Safari catchment area 5x under-penetrated vs TimauRd</td><td><span class="owner-tag">Marketing</span></td><td class="due-tag">Apr 15</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>1.4</td><td>Increase basket size via upsell: "Frequently bought together" at checkout for Dairy + Beverages</td><td><span class="owner-tag">Product</span></td><td class="due-tag">Apr 25</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>1.5</td><td>Review slot availability — ensure &gt;3 slots/day during peak 10am–2pm window</td><td><span class="owner-tag">Ops</span></td><td class="due-tag">Apr 10</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Issue 2 -->
+  <div class="issue-card" id="c2">
+    <div class="issue-header" onclick="toggle('c2')">
+      <span class="priority-badge p0">P0</span>
+      <div style="flex:1"><div class="issue-title">NBOF3 (Safari) — 5x Revenue Gap vs NBOF1, Biggest Growth Lever</div><div class="issue-subtitle">€93,641/month vs €484,775 for NBOF1 · 21% of orders, 19% of revenue</div></div>
+      <span class="chevron">&#8964;</span>
+    </div>
+    <div class="issue-body">
+      <div class="issue-context"><strong>Data:</strong> NBOF3 YTD 2026: Revenue €280,922 | Orders 24,150 | Avg monthly: €93,641. NBOF1 YTD 2026: Revenue €1,454,325 | Orders 113,819 | Avg monthly: €484,775. NBOF3 has same fixed cost base but 5x less revenue.</div>
+      <div class="highlight-grid">
+        <div class="highlight danger"><div class="highlight-val">€93K</div><div class="highlight-label">NBOF3 avg monthly rev</div></div>
+        <div class="highlight good"><div class="highlight-val">€485K</div><div class="highlight-label">NBOF1 avg monthly rev</div></div>
+        <div class="highlight warn"><div class="highlight-val">€150K</div><div class="highlight-label">NBOF3 target by Jun</div></div>
+      </div>
+      <table class="actions-table">
+        <thead><tr><th>#</th><th>Action</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>2.1</td><td>Audit NBOF3 assortment vs NBOF1 — identify top 100 revenue SKUs from NBOF1 missing in NBOF3, onboard immediately</td><td><span class="owner-tag">Category</span></td><td class="due-tag">Apr 12</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>2.2</td><td>Run NBOF3-specific new user promo (first order discount) in Safari, South C, Lang'ata corridors</td><td><span class="owner-tag">Marketing</span></td><td class="due-tag">Apr 15</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>2.3</td><td>Audit NBOF3 operational readiness: prep time, picker headcount, slot capacity — is growth constrained by ops?</td><td><span class="owner-tag">Ops</span></td><td class="due-tag">Apr 8</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>2.4</td><td>Add BWS focus to NBOF3 — BWS is 40% of NBOF1 revenue, NBOF3 has room to grow this category</td><td><span class="owner-tag">Category</span></td><td class="due-tag">Apr 20</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>2.5</td><td>Set up weekly NBOF3-specific scorecard (orders, availability, fill rate, claims) — separate from NBOF1</td><td><span class="owner-tag">GM</span></td><td class="due-tag">Apr 7</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Issue 3 -->
+  <div class="issue-card" id="c3">
+    <div class="issue-header" onclick="toggle('c3')">
+      <span class="priority-badge p0">P0</span>
+      <div style="flex:1"><div class="issue-title">Gross Basket Discount at 8.6% vs 5.5% Target — Margin Burn Without ROI</div><div class="issue-subtitle">+310 bps overspend · Self-funded promos due to JBP shortfall · Jan 41% vendor funding vs 54% target</div></div>
+      <span class="chevron">&#8964;</span>
+    </div>
+    <div class="issue-body">
+      <div class="issue-context"><strong>Data:</strong> Discount: Jan 8.9% → Feb 8.6% — not improving. Vendor funding: Jan 41% (shortfall) → Feb 55% (recovered). JBPs at 6/10 target. Every 100 bps of excess discount on €574K/month = ~€5.7K/month margin leak.</div>
+      <table class="actions-table">
+        <thead><tr><th>#</th><th>Action</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>3.1</td><td>Freeze all self-funded promos below -15% — require JBP authorization for any deep discount</td><td><span class="owner-tag">Commercial</span></td><td class="due-tag">Apr 8</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>3.2</td><td>Accelerate 4 remaining JBP negotiations — prioritize top-10 suppliers by revenue volume</td><td><span class="owner-tag">Commercial</span></td><td class="due-tag">Apr 15</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>3.3</td><td>Shift promo mechanics to multibuys — protects margin while growing basket vs flat % discounts</td><td><span class="owner-tag">Category</span></td><td class="due-tag">Apr 20</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>3.4</td><td>Monthly promo ROI review: track volume lift vs discount cost per promo — kill promos with &lt;1.5x ROI</td><td><span class="owner-tag">Analytics</span></td><td class="due-tag">Apr 30</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Issue 4 -->
+  <div class="issue-card" id="c4">
+    <div class="issue-header" onclick="toggle('c4')">
+      <span class="priority-badge p1">P1</span>
+      <div style="flex:1"><div class="issue-title">Efficient SKUs 214 Below Target While 442 Dead SKUs Sit in Stock</div><div class="issue-subtitle">3,774 efficient SKUs vs 3,988 target · Wrong assortment in, right assortment missing</div></div>
+      <span class="chevron">&#8964;</span>
+    </div>
+    <div class="issue-body">
+      <div class="issue-context"><strong>Data:</strong> Efficient SKUs: Jan 3,836 → Feb 3,774 (deteriorating -1.62% MoM). Dead SKUs: 442. OOS SKUs today: 832. Categories declining: Frozen -10.1% YoY, Ready to Consume -22.9% YoY. Categories growing: Snacks +30%, Personal Care +31%, Bread +70%.</div>
+      <table class="actions-table">
+        <thead><tr><th>#</th><th>Action</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>4.1</td><td>List top 214 velocity SKUs from NBOF1 missing/inactive in NBOF3 — onboard immediately</td><td><span class="owner-tag">Category</span></td><td class="due-tag">Apr 15</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>4.2</td><td>Delist 442 dead SKUs: pause reordering, liquidate stock via flash sales or supplier returns</td><td><span class="owner-tag">Category</span></td><td class="due-tag">Apr 20</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>4.3</td><td>Investigate Frozen -10%: is it assortment, availability, or pricing vs competition?</td><td><span class="owner-tag">Category</span></td><td class="due-tag">Apr 12</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>4.4</td><td>Investigate Ready to Consume -23%: supply failure or demand shift?</td><td><span class="owner-tag">Category</span></td><td class="due-tag">Apr 12</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>4.5</td><td>Snacks +30% and Personal Care +31% — expand assortment depth in both growing categories</td><td><span class="owner-tag">Category</span></td><td class="due-tag">Apr 25</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Issue 5 -->
+  <div class="issue-card" id="c5">
+    <div class="issue-header" onclick="toggle('c5')">
+      <span class="priority-badge p1">P1</span>
+      <div style="flex:1"><div class="issue-title">JBPs Behind Target — 6 of 10 Signed, 4 Missing</div><div class="issue-subtitle">Missing JBPs = missing co-funding = more self-funded discounts · Vendor funding at 41% in Jan</div></div>
+      <span class="chevron">&#8964;</span>
+    </div>
+    <div class="issue-body">
+      <div class="issue-context"><strong>Data:</strong> JBP progress: Jan 5, Feb 6, target Mar 10. Vendor Funding: Jan 41% (shortfall vs 54%) → Feb 55% (recovered). Still 4 JBPs short of end-of-quarter target.</div>
+      <table class="actions-table">
+        <thead><tr><th>#</th><th>Action</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>5.1</td><td>Identify 4 remaining target suppliers — prioritize highest revenue + lowest fill rate (leverage both)</td><td><span class="owner-tag">Commercial</span></td><td class="due-tag">Apr 8</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>5.2</td><td>Prepare data packs for each negotiation: their sales, YoY growth, fill rate gap, OOS revenue impact</td><td><span class="owner-tag">Analytics</span></td><td class="due-tag">Apr 10</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>5.3</td><td>Sign Q2 JBPs with attached promotional calendar — no JBP without committed promo plan</td><td><span class="owner-tag">Commercial</span></td><td class="due-tag">Apr 25</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SUPPLY CHAIN ═══════════════════════════════ -->
+<div id="supplychain" class="section">
+  <div class="pillar-header"><div class="pillar-num">2</div><div class="pillar-title">Supply Chain</div></div>
+
+  <div class="issue-card" id="s1">
+    <div class="issue-header" onclick="toggle('s1')">
+      <span class="priority-badge p0">P0</span>
+      <div style="flex:1"><div class="issue-title">Supplier Fill Rate 65% vs 82% Target — Structural Failure, Never Hit Target</div><div class="issue-subtitle">€624K unfulfilled orders YTD 2026 · 6 suppliers below 45% fill rate</div></div>
+      <span class="chevron">&#8964;</span>
+    </div>
+    <div class="issue-body">
+      <div class="issue-context"><strong>Worst offenders (2026 YTD):</strong> New KCC Limited 15% (ordered 13,171) · Glacier Products 37% (30,910) · Jumra Limited 39% (15,233) · Best Buy Commodities 40% (19,732) · Crystal Frozen 41% (13,074) · Finsbury Trading 45% (14,614)<br><strong>Context:</strong> Fill rate has NEVER reached 82% target in 15 months of data (range: 44%–70%). This is structural.</div>
+      <table class="actions-table">
+        <thead><tr><th>#</th><th>Action</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>6.1</td><td>Issue formal 30-day improvement plan to New KCC (15%), Glacier (37%), Jumra (39%) with penalty clause</td><td><span class="owner-tag">Supply Chain</span></td><td class="due-tag">Apr 10</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>6.2</td><td>Identify alternate dairy supplier — New KCC at 15% FR is a critical business risk for Milk category</td><td><span class="owner-tag">Category</span></td><td class="due-tag">Apr 12</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>6.3</td><td>Weekly fill rate review with top-10 suppliers — share OOS revenue impact data, get commitment dates</td><td><span class="owner-tag">Supply Chain</span></td><td class="due-tag">Apr 7</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>6.4</td><td>Introduce supplier SLA scorecard: FR, lead time, short-ship rate — share monthly, tie to JBP renewal terms</td><td><span class="owner-tag">Supply Chain</span></td><td class="due-tag">Apr 20</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>6.5</td><td>Implement dual-sourcing for top-20 SKUs with suppliers &lt;60% FR — never single-source critical items</td><td><span class="owner-tag">Category</span></td><td class="due-tag">Apr 30</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>6.6</td><td>Review PO quantities — recalibrate to actual FR history (if FR=65%, order 1.53x need)</td><td><span class="owner-tag">Demand Planning</span></td><td class="due-tag">Apr 15</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="issue-card" id="s2">
+    <div class="issue-header" onclick="toggle('s2')">
+      <span class="priority-badge p0">P0</span>
+      <div style="flex:1"><div class="issue-title">832 OOS SKUs Today — 12.9% of Catalog at Risk Including High-Margin Spirits</div><div class="issue-subtitle">Gilbeys Gin 46% margin · JW Black 64% margin · Baileys 61% margin — all OOS = pure margin loss</div></div>
+      <span class="chevron">&#8964;</span>
+    </div>
+    <div class="issue-body">
+      <div class="issue-context"><strong>Top revenue at OOS risk:</strong> Gilbeys Gin 750ml: €33K rev, 46% margin · White Cap Lager: €27K · JW Black Limited Edition: €10.7K, 64% margin · Baileys 375ml: €9.9K, 61% margin · Bio Fresh Whole Milk 2L: €10.6K</div>
+      <table class="actions-table">
+        <thead><tr><th>#</th><th>Action</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>7.1</td><td>Create OOS recovery hotlist: top 50 revenue SKUs that are OOS — expedite PO this week</td><td><span class="owner-tag">Supply Chain</span></td><td class="due-tag">Apr 5</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>7.2</td><td>Set automatic reorder triggers for top-200 revenue SKUs — no manual oversight gap allowed</td><td><span class="owner-tag">Demand Planning</span></td><td class="due-tag">Apr 15</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>7.3</td><td>Daily OOS monitoring report: flag any top-50 SKU going OOS same day — same-day response SLA</td><td><span class="owner-tag">Ops</span></td><td class="due-tag">Apr 7</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>7.4</td><td>Premium spirits (Gilbeys, JW Black, Baileys): set min stock = 30 days — must never be OOS</td><td><span class="owner-tag">Category</span></td><td class="due-tag">Apr 8</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="issue-card" id="s3">
+    <div class="issue-header" onclick="toggle('s3')">
+      <span class="priority-badge p1">P1</span>
+      <div style="flex:1"><div class="issue-title">PFR 1.17% vs 0.75% Target — Partial Orders Driving Claims and Churn</div><div class="issue-subtitle">56% above target · Linked to OOS + low supplier fill rate</div></div>
+      <span class="chevron">&#8964;</span>
+    </div>
+    <div class="issue-body">
+      <table class="actions-table">
+        <thead><tr><th>#</th><th>Action</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>8.1</td><td>Identify top 30 SKUs causing most partial fulfillments — align with OOS hotlist</td><td><span class="owner-tag">Ops</span></td><td class="due-tag">Apr 10</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>8.2</td><td>Enable auto-substitution with customer notice when substitute is available (same brand, different size)</td><td><span class="owner-tag">Product</span></td><td class="due-tag">Apr 20</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>8.3</td><td>Track PFR by picker and by category — identify if systemic or localized issue</td><td><span class="owner-tag">Ops</span></td><td class="due-tag">Apr 15</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="issue-card" id="s4">
+    <div class="issue-header" onclick="toggle('s4')">
+      <span class="priority-badge p1">P1</span>
+      <div style="flex:1"><div class="issue-title">442 Dead SKUs Tying Up Cash — Zero Mover % Trending Up to 15.2%</div><div class="issue-subtitle">Target: 13.2% · Trending up +96 bps MoM · Dead SKUs occupy space and inflate DOH</div></div>
+      <span class="chevron">&#8964;</span>
+    </div>
+    <div class="issue-body">
+      <div class="issue-context"><strong>Data:</strong> Stock summary 2026-03-29: Total value €247,090 · Total SKUs 6,461 · OOS SKUs 832 · Dead SKUs (qty 0–2) 442. Zero mover %: Jan 14.24% → Feb 15.20% — wrong direction.</div>
+      <table class="actions-table">
+        <thead><tr><th>#</th><th>Action</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>9.1</td><td>Export 442 dead SKUs with last sale date, stock value, supplier — weekly death review meeting</td><td><span class="owner-tag">Category</span></td><td class="due-tag">Apr 7</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>9.2</td><td>SKUs dead &gt;60 days: initiate supplier return or -40% clearance sale to recoup cash</td><td><span class="owner-tag">Category</span></td><td class="due-tag">Apr 15</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>9.3</td><td>Purchasing freeze on all zero-movers &gt;30 days — no reorders until cleared</td><td><span class="owner-tag">Supply Chain</span></td><td class="due-tag">Apr 7</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>9.4</td><td>Root cause why zero-movers accumulate: listing errors? supplier push? demand forecast failure?</td><td><span class="owner-tag">Analytics</span></td><td class="due-tag">Apr 20</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ OPERATIONS ═══════════════════════════════ -->
+<div id="ops" class="section">
+  <div class="pillar-header"><div class="pillar-num">3</div><div class="pillar-title">Operations</div></div>
+
+  <div class="issue-card" id="o1">
+    <div class="issue-header" onclick="toggle('o1')">
+      <span class="priority-badge p0">P0</span>
+      <div style="flex:1"><div class="issue-title">Prep Time 8.22 min vs 6.79 Target — +21% Overshoot, Deteriorated Jan→Feb</div><div class="issue-subtitle">Was 6.03 in Jan (below target) → 8.22 in Feb (+2.2 min regression in one month)</div></div>
+      <span class="chevron">&#8964;</span>
+    </div>
+    <div class="issue-body">
+      <div class="issue-context"><strong>Alarm signal:</strong> Prep time AND dispatch time BOTH deteriorated sharply in the same period (Jan→Feb). Simultaneous regression in two linked metrics suggests a single Feb operational event: new pickers onboarded, layout change, or volume spike without capacity adjustment.</div>
+      <table class="actions-table">
+        <thead><tr><th>#</th><th>Action</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>10.1</td><td>Immediate root cause: what changed Jan→Feb? New pickers? Layout change? Order complexity increase?</td><td><span class="owner-tag">Ops Manager</span></td><td class="due-tag">Apr 5</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>10.2</td><td>Review picker routes — high-velocity items (Milk, Beer, Water) should be co-located near packing station</td><td><span class="owner-tag">Ops Manager</span></td><td class="due-tag">Apr 8</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>10.3</td><td>Track prep time by time-of-day and by picker — is it a peak-hour bottleneck or specific picker issue?</td><td><span class="owner-tag">Ops</span></td><td class="due-tag">Apr 10</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>10.4</td><td>Live prep time dashboard — supervisor alert if &gt;7.5 min average before midday</td><td><span class="owner-tag">Ops</span></td><td class="due-tag">Apr 15</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="issue-card" id="o2">
+    <div class="issue-header" onclick="toggle('o2')">
+      <span class="priority-badge p0">P0</span>
+      <div style="flex:1"><div class="issue-title">PPM 26.8% vs 21.8% Target — +500 bps, Trending Up Month on Month</div><div class="issue-subtitle">Jan 25.2% → Feb 26.8% · Damaged/wasted product directly destroying margin</div></div>
+      <span class="chevron">&#8964;</span>
+    </div>
+    <div class="issue-body">
+      <div class="issue-context"><strong>Hypothesis:</strong> Frozen category declining -10% YoY + high PPM suggests cold chain failures. Also correlates with Damaged Item claims (237 cases, €1,020 in 2026 YTD). May be same root cause.</div>
+      <table class="actions-table">
+        <thead><tr><th>#</th><th>Action</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>11.1</td><td>Daily damage log by SKU and cause (drop, temperature, packaging failure) — needed to target root cause</td><td><span class="owner-tag">Ops</span></td><td class="due-tag">Apr 7</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>11.2</td><td>Identify top-10 SKUs by damage count — check if packaging/storage is inadequate for our operation</td><td><span class="owner-tag">Ops</span></td><td class="due-tag">Apr 12</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>11.3</td><td>Review cold chain: Frozen -10% revenue + high PPM = potential temperature failures. Full audit.</td><td><span class="owner-tag">Ops + Category</span></td><td class="due-tag">Apr 12</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>11.4</td><td>Picker handling SOP refresh — fragile categories: glass bottles, fresh produce, frozen items</td><td><span class="owner-tag">Ops</span></td><td class="due-tag">Apr 15</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="issue-card" id="o3">
+    <div class="issue-header" onclick="toggle('o3')">
+      <span class="priority-badge p0">P0</span>
+      <div style="flex:1"><div class="issue-title">Dispatch to Order Ready: 5.07 min vs 4.5 Target — 35% Jump Jan→Feb</div><div class="issue-subtitle">Was 3.77 in Jan (below target) → 5.07 in Feb · aWT also rose 1.26→2.40</div></div>
+      <span class="chevron">&#8964;</span>
+    </div>
+    <div class="issue-body">
+      <table class="actions-table">
+        <thead><tr><th>#</th><th>Action</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>12.1</td><td>Correlate prep time + dispatch time data — confirm if the same Feb event caused both regressions simultaneously</td><td><span class="owner-tag">Ops</span></td><td class="due-tag">Apr 8</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>12.2</td><td>Check rider-to-order ratio in Feb — was there a rider shortage creating backup at dispatch stage?</td><td><span class="owner-tag">Logistics</span></td><td class="due-tag">Apr 8</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>12.3</td><td>Staging area SOP: completed orders staged by dispatch time slot, not by preparation order</td><td><span class="owner-tag">Ops</span></td><td class="due-tag">Apr 15</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="issue-card" id="o4">
+    <div class="issue-header" onclick="toggle('o4')">
+      <span class="priority-badge p1">P1</span>
+      <div style="flex:1"><div class="issue-title">nSFR 2.33% vs 2.08% Target — Non-Seamless Fulfillment Above Target</div><div class="issue-subtitle">Improving from 2.74% → 2.33% but not yet at target · Orders requiring manual intervention</div></div>
+      <span class="chevron">&#8964;</span>
+    </div>
+    <div class="issue-body">
+      <table class="actions-table">
+        <thead><tr><th>#</th><th>Action</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>13.1</td><td>Identify top non-seamless failure modes — missing item at pick vs app issue vs rider issue</td><td><span class="owner-tag">Ops</span></td><td class="due-tag">Apr 15</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>13.2</td><td>Track nSFR daily by category — drive to target through OOS reduction and picker accuracy</td><td><span class="owner-tag">Ops</span></td><td class="due-tag">Apr 15</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ CUSTOMER ═══════════════════════════════ -->
+<div id="cx" class="section">
+  <div class="pillar-header"><div class="pillar-num">4</div><div class="pillar-title">Customer Experience &amp; Claims</div></div>
+
+  <div class="issue-card" id="cx1">
+    <div class="issue-header" onclick="toggle('cx1')">
+      <span class="priority-badge p0">P0</span>
+      <div style="flex:1"><div class="issue-title">March Claims Spike +78% MoM — NBOF1 €5,104 vs €2,863 in February</div><div class="issue-subtitle">YTD 2026 total: €12,441 · Missing items #1 cause (€5,671, 678 cases)</div></div>
+      <span class="chevron">&#8964;</span>
+    </div>
+    <div class="issue-body">
+      <div class="issue-context"><strong>2026 YTD claims breakdown:</strong> Missing items: €5,671 (678 cases) · Wrong item: €1,432 (275) · Product Quality: €1,400 (415) · Damaged item: €1,020 (237) · Order never arrived: €851 (56 cases — highest churn risk)</div>
+      <div class="highlight-grid">
+        <div class="highlight danger"><div class="highlight-val">678</div><div class="highlight-label">Missing item cases (2026)</div></div>
+        <div class="highlight danger"><div class="highlight-val">56</div><div class="highlight-label">Order never arrived</div></div>
+        <div class="highlight warn"><div class="highlight-val">415</div><div class="highlight-label">Product quality claims</div></div>
+        <div class="highlight danger"><div class="highlight-val">+78%</div><div class="highlight-label">Claims MoM (March)</div></div>
+      </div>
+      <table class="actions-table">
+        <thead><tr><th>#</th><th>Action</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>14.1</td><td>Investigate March spike — same week as prep/dispatch deterioration? Ops failure driving claims?</td><td><span class="owner-tag">Ops + CX</span></td><td class="due-tag">Apr 7</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>14.2</td><td>Missing items (678 cases): double-check scan before bag sealing — picker confirms every line item</td><td><span class="owner-tag">Ops</span></td><td class="due-tag">Apr 10</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>14.3</td><td>Wrong item (275 cases): audit picking app — are similar SKUs (Tusker variants) being confused at pick?</td><td><span class="owner-tag">Ops + Product</span></td><td class="due-tag">Apr 15</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>14.4</td><td>Product Quality (415 cases): link to PPM analysis — identify top offending SKUs, check expiry management</td><td><span class="owner-tag">Ops + Category</span></td><td class="due-tag">Apr 12</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>14.5</td><td>Order never arrived (56 cases / €851): audit last-mile failures and ghost orders — each case = full refund + churn</td><td><span class="owner-tag">Logistics</span></td><td class="due-tag">Apr 10</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>14.6</td><td>Set claims KPI per 1,000 orders — track weekly with alert when above threshold</td><td><span class="owner-tag">CX</span></td><td class="due-tag">Apr 15</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ CATEGORY ═══════════════════════════════ -->
+<div id="category" class="section">
+  <div class="pillar-header"><div class="pillar-num">5</div><div class="pillar-title">Category Strategy</div></div>
+
+  <div class="issue-card" id="cat1">
+    <div class="issue-header" onclick="toggle('cat1')">
+      <span class="priority-badge p1">P1</span>
+      <div style="flex:1"><div class="issue-title">BWS Penetration 40.1% vs 42.7% — But It's the Growth Engine (+27% YoY, 40% of Revenue)</div><div class="issue-subtitle">Must protect and grow · Gilbeys Gin margin jumped 22%→46% — verify pricing</div></div>
+      <span class="chevron">&#8964;</span>
+    </div>
+    <div class="issue-body">
+      <div class="issue-context"><strong>Data:</strong> BWS YTD 2026: €690,317 revenue (+27.4% YoY) · 40% of total revenue · Top SKUs: White Cap (€87K rev), Gilbeys Gin (€43K 2025 / €33K YTD26), Tusker Can (€42K). Gilbeys margin 22% (2025) → 46% (2026) — investigate.</div>
+      <table class="actions-table">
+        <thead><tr><th>#</th><th>Action</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>15.1</td><td>Audit Gilbeys Gin margin jump 22%→46% — confirm cost price unchanged and price increase is intentional</td><td><span class="owner-tag">Category</span></td><td class="due-tag">Apr 8</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>15.2</td><td>Put all OOS BWS SKUs on expedite — Gilbeys, JW Black (64% margin), Baileys (61% margin) must be in stock</td><td><span class="owner-tag">Category</span></td><td class="due-tag">Apr 8</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>15.3</td><td>Grow BWS penetration in NBOF3 — currently underdeveloped vs NBOF1 level</td><td><span class="owner-tag">Category</span></td><td class="due-tag">Apr 20</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>15.4</td><td>Add premium spirits range: JW Gold, Hendricks Gin, Grey Goose — high ASP, high margin</td><td><span class="owner-tag">Category</span></td><td class="due-tag">Apr 25</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="issue-card" id="cat2">
+    <div class="issue-header" onclick="toggle('cat2')">
+      <span class="priority-badge p1">P1</span>
+      <div style="flex:1"><div class="issue-title">Frozen -10.1% YoY and Ready to Consume -22.9% YoY — Two Structurally Declining Categories</div><div class="issue-subtitle">Frozen likely supply-driven (Crystal Frozen 41% FR, Glacier 37%) · RTC may be demand/assortment</div></div>
+      <span class="chevron">&#8964;</span>
+    </div>
+    <div class="issue-body">
+      <table class="actions-table">
+        <thead><tr><th>#</th><th>Action</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>16.1</td><td>Frozen: check Crystal Frozen (41% FR) and Glacier Products (37% FR) — supply failure driving decline</td><td><span class="owner-tag">Category</span></td><td class="due-tag">Apr 12</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>16.2</td><td>Frozen: audit assortment vs competition — are we missing key frozen meal brands?</td><td><span class="owner-tag">Category</span></td><td class="due-tag">Apr 15</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>16.3</td><td>Ready to Consume: customer review or survey — why are shoppers churning from RTC orders?</td><td><span class="owner-tag">CX + Category</span></td><td class="due-tag">Apr 20</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="issue-card" id="cat3">
+    <div class="issue-header" onclick="toggle('cat3')">
+      <span class="priority-badge p2">P2</span>
+      <div style="flex:1"><div class="issue-title">Fast-Growing Categories Need Investment Before Momentum Stalls</div><div class="issue-subtitle">Snacks +30% · Personal Care +31% · Bread &amp; Bakery +70% · General Merchandise +724%</div></div>
+      <span class="chevron">&#8964;</span>
+    </div>
+    <div class="issue-body">
+      <div class="issue-context"><strong>Data (YoY Jan–Mar 2025 vs 2026):</strong> Snacks: €89K → €117K (+30.4%) · Personal Care: €72K → €94K (+30.6%) · Bread &amp; Bakery: €5.8K → €9.9K (+70.4%) · Home/Pet: €79K → €103K (+29.1%)</div>
+      <table class="actions-table">
+        <thead><tr><th>#</th><th>Action</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>17.1</td><td>Snacks: add top 20 missing SKUs — focus on premium/imported segment where margin is higher</td><td><span class="owner-tag">Category</span></td><td class="due-tag">Apr 25</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>17.2</td><td>Personal Care: ensure Unilever, P&amp;G, Reckitt are 100% listed — no gaps in market leaders</td><td><span class="owner-tag">Category</span></td><td class="due-tag">Apr 25</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>17.3</td><td>Bread &amp; Bakery +70%: evaluate daily local bakery production or expand supplier base</td><td><span class="owner-tag">Category</span></td><td class="due-tag">Apr 30</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ PLANNING ═══════════════════════════════ -->
+<div id="planning" class="section">
+  <div class="pillar-header"><div class="pillar-num">6</div><div class="pillar-title">Demand Planning &amp; Inventory</div></div>
+
+  <div class="issue-card" id="dp1">
+    <div class="issue-header" onclick="toggle('dp1')">
+      <span class="priority-badge p1">P1</span>
+      <div style="flex:1"><div class="issue-title">Phantom Demand Loop — Over-Ordering from Low-FR Suppliers Inflating POs</div><div class="issue-subtitle">Ordering 367K units/month (NBOF1) but receiving only 65% · PO inflation feeding inventory distortion</div></div>
+      <span class="chevron">&#8964;</span>
+    </div>
+    <div class="issue-body">
+      <div class="issue-context"><strong>Mechanism:</strong> We order 100 units expecting FR to be 65%, so only 65 arrive. Next cycle we over-order again to compensate. PO quantities balloon while actual stock levels stay flat or OOS. This loop also inflates the "confirmed but not received" orders, making demand look larger than it is.</div>
+      <table class="actions-table">
+        <thead><tr><th>#</th><th>Action</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>18.1</td><td>Recalibrate PO quantities by supplier FR: if FR=65%, order 1.53x actual need to guarantee coverage</td><td><span class="owner-tag">Demand Planning</span></td><td class="due-tag">Apr 15</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>18.2</td><td>Implement 13-week rolling forecast by category — share with top-20 suppliers to improve their capacity planning</td><td><span class="owner-tag">Supply Chain</span></td><td class="due-tag">Apr 25</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+          <tr><td>18.3</td><td>Review DOH targets by category: current DOH 17.8 days vs 19.8 target — some categories over-lean, risking OOS</td><td><span class="owner-tag">Demand Planning</span></td><td class="due-tag">Apr 20</td><td><button class="status-btn status-todo" onclick="cycleStatus(this)">Todo</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ RHYTHM ═══════════════════════════════ -->
+<div id="rhythm" class="section">
+  <div style="margin-bottom:24px;">
+    <div style="font-size:20px;font-weight:700;margin-bottom:6px;">Proposed Operating Rhythm</div>
+    <div style="color:var(--muted);font-size:13px;">Structure needed to execute the action plan and prevent gaps from opening again</div>
+  </div>
+  <div class="rhythm-grid">
+    <div class="rhythm-card">
+      <div class="rhythm-freq daily">Daily</div>
+      <div class="rhythm-meeting">OOS Flash Report</div>
+      <div class="rhythm-detail"><strong>Who:</strong> Ops + Category<br><strong>KPIs:</strong> Top-50 OOS SKUs, any new OOS alerts<br><strong>Format:</strong> Automated email/Slack, 5 min review</div>
+    </div>
+    <div class="rhythm-card">
+      <div class="rhythm-freq weekly">Weekly · Monday</div>
+      <div class="rhythm-meeting">Supply Chain Review</div>
+      <div class="rhythm-detail"><strong>Who:</strong> SC + Category<br><strong>KPIs:</strong> Fill rate by supplier, PO status, OOS count, inbound delivery performance<br><strong>Format:</strong> 30 min standing</div>
+    </div>
+    <div class="rhythm-card">
+      <div class="rhythm-freq weekly">Weekly · Wednesday</div>
+      <div class="rhythm-meeting">Commercial Review</div>
+      <div class="rhythm-detail"><strong>Who:</strong> Commercial + Analytics<br><strong>KPIs:</strong> Orders, revenue, discount %, JBP pipeline, NBOF3 scorecard<br><strong>Format:</strong> 45 min</div>
+    </div>
+    <div class="rhythm-card">
+      <div class="rhythm-freq weekly">Weekly · Friday</div>
+      <div class="rhythm-meeting">Ops Review</div>
+      <div class="rhythm-detail"><strong>Who:</strong> Ops Manager<br><strong>KPIs:</strong> Prep time, dispatch time, PPM, PFR, claims count, nSFR<br><strong>Format:</strong> 30 min</div>
+    </div>
+    <div class="rhythm-card">
+      <div class="rhythm-freq monthly">Monthly</div>
+      <div class="rhythm-meeting">Full P&amp;L Review</div>
+      <div class="rhythm-detail"><strong>Who:</strong> GM + All leads<br><strong>KPIs:</strong> All KPIs vs target, category trends, action log progress, JBP status<br><strong>Format:</strong> 90 min deep dive</div>
+    </div>
+    <div class="rhythm-card">
+      <div class="rhythm-freq monthly">Monthly</div>
+      <div class="rhythm-meeting">Supplier Scorecard Share</div>
+      <div class="rhythm-detail"><strong>Who:</strong> SC + Top-20 suppliers<br><strong>KPIs:</strong> FR by supplier, short-ship rate, lead time vs SLA<br><strong>Format:</strong> Shared PDF + 15 min call per supplier</div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(function(s){ s.classList.remove('active'); });
+  document.querySelectorAll('nav a').forEach(function(a){ a.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function toggle(id) {
+  var card = document.getElementById(id);
+  card.classList.toggle('open');
+}
+
+var statusCycle = ['Todo','In Progress','Done','Blocked'];
+var statusClass = ['status-todo','status-inprogress','status-done','status-blocked'];
+function cycleStatus(btn) {
+  var cur = statusCycle.indexOf(btn.textContent.trim());
+  var next = (cur + 1) % statusCycle.length;
+  btn.textContent = statusCycle[next];
+  btn.className = 'status-btn ' + statusClass[next];
+  updateProgress();
+}
+
+function updateProgress() {
+  var all = document.querySelectorAll('.status-btn');
+  var p0done=0,p0tot=0,p1done=0,p1tot=0,p2done=0,p2tot=0;
+  all.forEach(function(btn){
+    var card = btn.closest('.issue-card');
+    if(!card) return;
+    var badge = card.querySelector('.priority-badge');
+    if(!badge) return;
+    var prio = badge.textContent.trim();
+    var done = btn.textContent.trim() === 'Done';
+    if(prio==='P0'){ p0tot++; if(done) p0done++; }
+    if(prio==='P1'){ p1tot++; if(done) p1done++; }
+    if(prio==='P2'){ p2tot++; if(done) p2done++; }
+  });
+  var bars = document.querySelectorAll('.progress-bar');
+  if(bars[0] && p0tot>0) bars[0].style.width = (p0done/p0tot*100)+'%';
+  if(bars[1] && p1tot>0) bars[1].style.width = (p1done/p1tot*100)+'%';
+  if(bars[2] && p2tot>0) bars[2].style.width = (p2done/p2tot*100)+'%';
+  var c0=document.getElementById('p0-count'); if(c0) c0.textContent = p0done+' / '+p0tot;
+  var c1=document.getElementById('p1-count'); if(c1) c1.textContent = p1done+' / '+p1tot;
+  var c2=document.getElementById('p2-count'); if(c2) c2.textContent = p2done+' / '+p2tot;
+}
+
+updateProgress();
+</script>
+</body>
+</html>
